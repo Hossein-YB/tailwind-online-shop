@@ -7,12 +7,179 @@
     <link rel="stylesheet" href="./src/main.css" />
   </head>
   <body class="">
+    <!-- mobile menu -->
+    <div id="mobileSidebar" class="z-60 hidden transition-transform lg:hidden">
+      <div class="fixed inset-0 bg-black/10"></div>
+      <div
+        id="mobileSidebarClose"
+        class="fixed inset-y-0 left-0 z-60 flex w-full max-w-xs flex-col gap-y-4 overflow-y-auto bg-white p-5 pb-12 shadow-xl"
+      >
+        <div class="flex w-full justify-start">
+          <button
+            class="flex cursor-pointer items-center justify-center rounded-md p-2 text-gray-400"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke-width="1.5"
+              stroke="currentColor"
+              class="size-6"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M6 18 18 6M6 6l12 12"
+              />
+            </svg>
+          </button>
+        </div>
+        <!-- links -->
+        <div class="mt-2">
+          <div
+            class="flex items-center justify-center gap-x-8 border-b border-b-gray-200"
+          >
+            <button
+              class="flex-1 border-b-2 border-b-indigo-600 py-4 text-base font-medium whitespace-nowrap text-gray-600"
+            >
+              Women
+            </button>
+            <button
+              class="flex-1 border-b-2 border-b-indigo-600 py-4 text-base font-medium whitespace-nowrap text-gray-600"
+            >
+              Men
+            </button>
+          </div>
+
+          <div>
+            <div class="grid grid-cols-2 grid-rows-1">
+              <div class="group text-sm lg:text-base">
+                <img
+                  class="aspect-square w-full rounded-lg bg-gray-100 object-cover group-hover:opacity-75"
+                  src="https://tailwindcss.com/plus-assets/img/ecommerce-images/product-page-04-detail-product-shot-01.jpg"
+                  alt=""
+                />
+                <a class="mt-6 block font-medium text-gray-900" href="#"
+                  >New Arrivals</a
+                >
+                <p class="">Shop Now</p>
+              </div>
+              <div class="group text-sm lg:text-base">
+                <img
+                  class="aspect-square w-full rounded-lg bg-gray-100 object-cover group-hover:opacity-75"
+                  src="https://tailwindcss.com/plus-assets/img/ecommerce-images/category-page-02-image-card-06.jpg"
+                  alt=""
+                />
+                <a class="mt-6 block font-medium text-gray-900" href=""
+                  >Basic Tees</a
+                >
+                <p class="">Shop Now</p>
+              </div>
+            </div>
+
+            <div>
+              <p id="Clothing-heading" class="font-medium text-gray-900">
+                Clothing
+              </p>
+              <ul
+                role="list"
+                aria-labelledby="Clothing-heading"
+                class="sm:mt-s mt-6 space-y-6 sm:space-y-4"
+              >
+                <li>
+                  <a href="" class="hover:text-gray-900">Tops</a>
+                </li>
+                <li>
+                  <a href="" class="hover:text-gray-900">Pants</a>
+                </li>
+                <li>
+                  <a href="" class="hover:text-gray-900">Sweaters</a>
+                </li>
+                <li>
+                  <a href="" class="hover:text-gray-900">T-Shirts</a>
+                </li>
+                <li>
+                  <a href="" class="hover:text-gray-900">Jackets</a>
+                </li>
+                <li>
+                  <a href="" class="hover:text-gray-900">Activewear</a>
+                </li>
+                <li>
+                  <a href="" class="hover:text-gray-900">Browse all</a>
+                </li>
+              </ul>
+            </div>
+
+            <div>
+              <p id="Accessories-heading" class="font-medium text-gray-900">
+                Accessories
+              </p>
+              <ul
+                role="list"
+                aria-labelledby="Accessories-heading"
+                class="sm:mt-s mt-6 space-y-6 sm:space-y-4"
+              >
+                <li>
+                  <a href="" class="hover:text-gray-900">Watches</a>
+                </li>
+                <li>
+                  <a href="" class="hover:text-gray-900">Wallets</a>
+                </li>
+                <li>
+                  <a href="" class="hover:text-gray-900">Bags</a>
+                </li>
+                <li>
+                  <a href="" class="hover:text-gray-900">Sunglasses</a>
+                </li>
+                <li>
+                  <a href="" class="hover:text-gray-900">Hats</a>
+                </li>
+                <li>
+                  <a href="" class="hover:text-gray-900">Belts</a>
+                </li>
+              </ul>
+            </div>
+
+            <div>
+              <p id="Brands-heading" class="font-medium text-gray-900">
+                Brands
+              </p>
+              <ul
+                role="list"
+                aria-labelledby="Brands-heading"
+                class="sm:mt-s mt-6 space-y-6 sm:space-y-4"
+              >
+                <li>
+                  <a href="" class="hover:text-gray-900">Re-Arranged</a>
+                </li>
+                <li>
+                  <a href="" class="hover:text-gray-900">Counterfeit</a>
+                </li>
+                <li>
+                  <a href="" class="hover:text-gray-900">Full Nelson</a>
+                </li>
+                <li>
+                  <a href="" class="hover:text-gray-900">My Way</a>
+                </li>
+                <li>
+                  <a href="" class="hover:text-gray-900">Signifecant others</a>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <header class="relative">
       <nav class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="border-b border-gray-600">
           <div class="flex h-16 items-center">
             <!-- mobile menu toggle -->
-            <button class="rounded-md bg-white p-2 text-gray-500 lg:hidden">
+            <button
+              id="mobileSidbarBtn"
+              class="rounded-md bg-white p-2 text-gray-500 lg:hidden"
+            >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 fill="none"
