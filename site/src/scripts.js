@@ -1,84 +1,140 @@
-class NavigationManager {
-  constructor() {
-    this.header = document.querySelector("header");
-    this.mobileSidebarBtn = document.getElementById("mobileSidbarBtn");
-    this.mobileSidebarClose = document.getElementById("mobileSidebarClose");
-    this.mobileSidebar = document.getElementById("mobileSidebar");
+const header = document.querySelector("header");
+const mobileSidebar = document.getElementById("mobileSidebar");
 
-    this.activeDropdown = null;
-    this.activeDropdownBtn = null;
-    this.isSidebarOpen = false;
+let activeElement = null;
+let activeButton = null;
+let isSibarOpen = false;
 
-    this.init();
+header.addEventListener("click", handellHeaderClick);
+mobileSidebar.addEventListener("click", handellMobileSidebarClick);
+document.addEventListener("click", handellDocumentClick);
+
+function handellDocumentClick(e) {
+  e.stopPropagation();
+  if (activeElement) {
+    closeActiveElement();
   }
 
-  init() {
-    this.header?.addEventListener("click", (e) => {
-      e.stopPropagation();
-      this.handleHeaderClick(e);
-    });
+  if (isSibarOpen) {
+    closeSidebar();
+  }
+}
 
-    this.mobileSidebarClose?.addEventListener("click", (e) => {
-      e.stopPropagation();
-      this.closeSidebar();
-    });
+function handellMobileSidebarClick(e) {
+  e.stopPropagation();
+  let elemon = e.target;
 
-    document.addEventListener("click", (e) => this.handleDocumentClick(e));
+  if (elemon.nodeName == "svg") {
+    elemon = elemon.parentNode;
   }
 
-  handleHeaderClick(e) {
-    const btn = e.target.closest(".dropdown-btn");
-    if (btn) {
-      this.toggleDropdown(btn);
-      return;
-    }
-
-    if (e.target.closest(`#${this.mobileSidebarBtn.id}`)) {
-      this.toggleSidebar();
-      return;
-    }
+  if (
+    elemon.id === "mobileSidebarClose" ||
+    elemon.id === "blackDocumentOpenSidebar"
+  ) {
+    closeSidebar(e);
   }
 
-  toggleDropdown(btn) {
-    const dropdown = btn.nextElementSibling;
+  if (elemon.parentNode.id === "sidebarLinkButtons") {
+    sowichCategrySidebar(e);
+  }
+}
 
-    if (this.activeDropdown && this.activeDropdown !== dropdown) {
-      this.closeActiveDropdown();
-    }
+function handellHeaderClick(e) {
+  e.stopPropagation();
+  let elemon = e.target;
 
-    const isOpen = !dropdown.classList.contains("hidden");
-
-    if (isOpen) {
-      this.closeActiveDropdown();
-    } else {
-      dropdown.classList.remove("hidden");
-      btn.classList.add("border-b-indigo-600", "text-indigo-600", "border-b");
-      this.activeDropdown = dropdown;
-      this.activeDropdownBtn = btn;
-    }
+  if (elemon.nodeName == "svg") {
+    elemon = elemon.parentNode;
   }
 
-  closeActiveDropdown() {
-    if (!this.activeDropdown) return;
-    this.activeDropdown.classList.add("hidden");
-    this.activeDropdownBtn.classList.remove(
+  if (elemon.classList.contains("dropdown-btn")) {
+    handelDropdowns(e);
+  }
+
+  if (elemon.id === "mobileSidbarBtn") {
+    openSidebrmenu(e);
+  }
+}
+
+// open dropdown on desctop size
+function handelDropdowns(e) {
+  let btn = e.target;
+  let element = e.target.nextElementSibling;
+
+  if (activeElement && activeElement !== element) {
+    closeActiveElement();
+  }
+
+  element.classList.toggle("hidden");
+  btn.classList.toggle("border-b-indigo-600");
+  btn.classList.toggle("text-indigo-600");
+  btn.classList.toggle("border-b");
+
+  if (!element.classList.contains("hidden")) {
+    activeElement = element;
+    activeButton = btn;
+  } else {
+    activeElement = null;
+    activeButton = null;
+  }
+}
+
+function closeActiveElement() {
+  if (activeElement) {
+    activeElement.classList.add("hidden");
+    activeButton.classList.remove(
       "border-b-indigo-600",
       "text-indigo-600",
       "border-b",
     );
-    this.activeDropdown = null;
-    this.activeDropdownBtn = null;
-  }
-
-  toggleSidebar() {
-    this.mobileSidebar.classList.toggle("hidden");
-    this.isSidebarOpen = !this.isSidebarOpen;
-  }
-
-  closeSidebar() {
-    this.mobileSidebar.classList.add("hidden");
-    this.isSidebarOpen = false;
+    activeElement = null;
+    activeButton = null;
   }
 }
 
-new NavigationManager();
+// open mobile sider bar and close that
+function openSidebrmenu(e) {
+  mobileSidebar.classList.toggle("hidden");
+  isSibarOpen = true;
+}
+
+function closeSidebar(e) {
+  mobileSidebar.classList.toggle("hidden");
+}
+
+// sowich between categry menus sidebar
+function sowichCategrySidebar(e) {
+  const btns = document.getElementById("sidebarLinkButtons");
+  const categories = document.getElementById("sidebarCategories");
+
+  const buttons = btns.querySelectorAll("button");
+  const categoryDivs = categories.querySelectorAll(
+    'div[id^="sidebarLinkCategory"]',
+  );
+
+  const clickedButton = e.target.closest("button");
+  const buttonIndex = Array.from(buttons).indexOf(clickedButton);
+
+  if (buttonIndex === -1) {
+    return;
+  }
+
+  buttons.forEach((btn, index) => {
+    if (index === buttonIndex) {
+      btn.classList.add("border-b-indigo-600", "text-indigo-600");
+      btn.classList.remove("border-b-2");
+    } else {
+      btn.classList.remove("border-b-indigo-600", "text-indigo-600");
+      btn.classList.add("border-b-2");
+    }
+  });
+
+  categoryDivs.forEach((div, index) => {
+    if (index === buttonIndex) {
+      div.classList.remove("hidden");
+    } else {
+      div.classList.add("hidden");
+    }
+  });
+}
