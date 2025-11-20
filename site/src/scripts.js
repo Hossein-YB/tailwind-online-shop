@@ -1,67 +1,52 @@
 const header = document.querySelector("header");
 const mobileSidebar = document.getElementById("mobileSidebar");
+const mobileSidebarBtn = document.getElementById("mobileSidbarBtn");
 
+// State
 let activeElement = null;
 let activeButton = null;
-let isSibarOpen = false;
+let isSidebarOpen = !mobileSidebar.classList.contains("hidden");
 
-header.addEventListener("click", handellHeaderClick);
-mobileSidebar.addEventListener("click", handellMobileSidebarClick);
-document.addEventListener("click", handellDocumentClick);
+// Helpers
+const unwrapSvgTarget = (target) => {
+  if (!target) return null;
+  return target.nodeName === "svg" ? target.parentNode : target;
+};
 
-function handellDocumentClick(e) {
-  e.stopPropagation();
-  if (activeElement) {
-    closeActiveElement();
-  }
+const closeActiveElement = () => {
+  if (!activeElement || !activeButton) return;
+  activeElement.classList.add("hidden");
+  activeButton.classList.remove(
+    "border-b-indigo-600",
+    "text-indigo-600",
+    "border-b",
+  );
+  activeElement = null;
+  activeButton = null;
+};
 
-  if (isSibarOpen) {
-    closeSidebar();
-  }
-}
+const openSidebar = () => {
+  mobileSidebar.classList.remove("hidden");
+  isSidebarOpen = true;
+};
 
-function handellMobileSidebarClick(e) {
-  e.stopPropagation();
-  let elemon = e.target;
+const closeSidebar = () => {
+  mobileSidebar.classList.add("hidden");
+  isSidebarOpen = false;
+};
 
-  if (elemon.nodeName == "svg") {
-    elemon = elemon.parentNode;
-  }
+const toggleSidebar = () => {
+  mobileSidebar.classList.toggle("hidden");
+  isSidebarOpen = !mobileSidebar.classList.contains("hidden");
+};
 
-  if (
-    elemon.id === "mobileSidebarClose" ||
-    elemon.id === "blackDocumentOpenSidebar"
-  ) {
-    closeSidebar(e);
-  }
+// Dropdown handling (desktop)
+const toggleDropdown = (btn) => {
+  if (!btn) return;
+  const element = btn.nextElementSibling;
+  if (!element) return;
 
-  if (elemon.parentNode.id === "sidebarLinkButtons") {
-    sowichCategrySidebar(e);
-  }
-}
-
-function handellHeaderClick(e) {
-  e.stopPropagation();
-  let elemon = e.target;
-
-  if (elemon.nodeName == "svg") {
-    elemon = elemon.parentNode;
-  }
-
-  if (elemon.classList.contains("dropdown-btn")) {
-    handelDropdowns(e);
-  }
-
-  if (elemon.id === "mobileSidbarBtn") {
-    openSidebrmenu(e);
-  }
-}
-
-// open dropdown on desctop size
-function handelDropdowns(e) {
-  let btn = e.target;
-  let element = e.target.nextElementSibling;
-
+  // close previous if different
   if (activeElement && activeElement !== element) {
     closeActiveElement();
   }
@@ -78,63 +63,107 @@ function handelDropdowns(e) {
     activeElement = null;
     activeButton = null;
   }
-}
+};
 
-function closeActiveElement() {
-  if (activeElement) {
-    activeElement.classList.add("hidden");
-    activeButton.classList.remove(
-      "border-b-indigo-600",
-      "text-indigo-600",
-      "border-b",
-    );
-    activeElement = null;
-    activeButton = null;
-  }
-}
-
-// open mobile sider bar and close that
-function openSidebrmenu(e) {
-  mobileSidebar.classList.toggle("hidden");
-  isSibarOpen = true;
-}
-
-function closeSidebar(e) {
-  mobileSidebar.classList.toggle("hidden");
-}
-
-// sowich between categry menus sidebar
-function sowichCategrySidebar(e) {
-  const btns = document.getElementById("sidebarLinkButtons");
+// Sidebar category switching (mobile)
+const switchCategorySidebar = (clickedBtn) => {
+  const btnsContainer = document.getElementById("sidebarLinkButtons");
   const categories = document.getElementById("sidebarCategories");
+  if (!btnsContainer || !categories) return;
 
-  const buttons = btns.querySelectorAll("button");
-  const categoryDivs = categories.querySelectorAll(
-    'div[id^="sidebarLinkCategory"]',
+  const buttons = Array.from(btnsContainer.querySelectorAll("button"));
+  const categoryDivs = Array.from(
+    categories.querySelectorAll('div[id^="sidebarLinkCategory"]'),
   );
 
-  const clickedButton = e.target.closest("button");
-  const buttonIndex = Array.from(buttons).indexOf(clickedButton);
+  const buttonIndex = buttons.indexOf(clickedBtn);
+  if (buttonIndex === -1) return;
 
-  if (buttonIndex === -1) {
-    return;
-  }
-
-  buttons.forEach((btn, index) => {
-    if (index === buttonIndex) {
+  buttons.forEach((btn, idx) => {
+    if (idx === buttonIndex) {
       btn.classList.add("border-b-indigo-600", "text-indigo-600");
-      btn.classList.remove("border-b-2");
     } else {
       btn.classList.remove("border-b-indigo-600", "text-indigo-600");
-      btn.classList.add("border-b-2");
     }
   });
 
-  categoryDivs.forEach((div, index) => {
-    if (index === buttonIndex) {
+  categoryDivs.forEach((div, idx) => {
+    if (idx === buttonIndex) {
       div.classList.remove("hidden");
     } else {
       div.classList.add("hidden");
     }
   });
+};
+
+// ====== Event handlers (delegation + robust checks) ======
+const handleDocumentClick = (e) => {
+  const target = e.target;
+
+  // If click is inside active dropdown (or its button), do nothing for dropdown closing
+  const clickedInsideActiveDropdown =
+    activeElement &&
+    (activeElement.contains(target) ||
+      (activeButton && activeButton.contains(target)));
+
+  if (!clickedInsideActiveDropdown) {
+    closeActiveElement();
+  }
+
+  // If sidebar is open, click outside sidebar and outside sidebar-button should close it
+  const clickedInsideSidebar = mobileSidebar.contains(target);
+  const clickedSidebarToggleBtn =
+    mobileSidebarBtn && mobileSidebarBtn.contains(target);
+
+  if (isSidebarOpen && !clickedInsideSidebar && !clickedSidebarToggleBtn) {
+    closeSidebar();
+  }
+};
+
+const handleHeaderClick = (e) => {
+  // stop propagation to avoid duplicate handling if necessary
+  e.stopPropagation();
+  let target = unwrapSvgTarget(e.target);
+
+  // Dropdown button (uses class "dropdown-btn")
+  const dropdownBtn = target.closest(".dropdown-btn");
+  if (dropdownBtn && header.contains(dropdownBtn)) {
+    toggleDropdown(dropdownBtn);
+    return;
+  }
+
+  // Mobile sidebar toggle
+  const sidebarToggle = target.closest("#mobileSidbarBtn");
+  if (sidebarToggle) {
+    toggleSidebar();
+    return;
+  }
+};
+
+const handleMobileSidebarClick = (e) => {
+  e.stopPropagation();
+  let target = unwrapSvgTarget(e.target);
+
+  // Close controls (by id)
+  const closeById =
+    target.closest("#mobileSidebarClose") ||
+    target.closest("#blackDocumentOpenSidebar");
+  if (closeById) {
+    closeSidebar();
+    return;
+  }
+
+  // Switch category buttons container
+  const clickedButton = target.closest("#sidebarLinkButtons button");
+  if (clickedButton) {
+    switchCategorySidebar(clickedButton);
+    return;
+  }
+};
+
+// ====== Attach listeners ======
+document.addEventListener("click", handleDocumentClick);
+header.addEventListener("click", handleHeaderClick);
+if (mobileSidebar) {
+  mobileSidebar.addEventListener("click", handleMobileSidebarClick);
 }
