@@ -5,6 +5,7 @@ node_modules/
 dist/
 build/
 */main.css
+*/*/main.css
 # Logs
 npm-debug.log*
 yarn-debug.log*
