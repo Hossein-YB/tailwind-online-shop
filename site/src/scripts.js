@@ -183,12 +183,24 @@ const handelLgSideFilterDiv = (e) => {
   }
 };
 
+// product archive dropdown
+const handelDropdown = (e) => {
+  const wrapper = e.target.closest("[dropdown-button]");
+  const current = wrapper?.querySelector("[data-dropdown]");
+
+  if (current) {
+    activeElement = current;
+    current.classList.toggle("hidden");
+  }
+};
+
 document.addEventListener("DOMContentLoaded", () => {
   // Assign elements
   header = document.querySelector("header");
   mobileSidebar = document.getElementById("mobileSidebar");
   mobileSidebarBtn = document.getElementById("mobileSidbarBtn");
   lgSideFilterDiv = document.getElementById("LgSideFilterItems");
+  dropdownButton = document.querySelectorAll("[dropdown-button]");
 
   if (header) header.addEventListener("click", handleHeaderClick);
 
@@ -201,4 +213,12 @@ document.addEventListener("DOMContentLoaded", () => {
     lgSideFilterDiv.addEventListener("click", handelLgSideFilterDiv);
 
   document.addEventListener("click", handleDocumentClick);
+  if (dropdownButton) {
+    for (let index = 0; index < dropdownButton.length; index++) {
+      const element = dropdownButton[index].addEventListener(
+        "click",
+        handelDropdown,
+      );
+    }
+  }
 });
